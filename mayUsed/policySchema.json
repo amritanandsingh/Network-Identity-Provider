@@ -1,0 +1,35 @@
+{
+    "appName": string,
+    "appId": string,
+    "appVersion":   string,
+    "policy": {
+        // https://device-status-camara.p-eu.rapidapi.com/device-status/device-status/v0/roaming 
+        "roamingPolicy": {
+            "roaming":boolean,
+            "countryCode":integer,
+            "countryName": [
+                "string"
+            ]
+        }
+        //  https://device-status-camara.p-eu.rapidapi.com/device-status/device-status/v0/connectivity 
+        "connectivityStatus": boolean,
+        //https://telstra-hackathon-apis.p-eu.rapidapi.com/location-retrieval/v0/retrieve 
+        "locationPolicy": {
+            "timestamp": integer,
+            area: {
+                areaType:string,
+                center: {
+                    latitude:float,
+                    longitude:float
+                },
+                radius:float
+            }
+        }
+        // https://telstra-hackathon-apis.p-eu.rapidapi.com/location-verification/v1/verify 
+        "locationVerificationPolicy": {
+            "verificationResult":string,
+            "matchRate": 74,
+            "lastLocationTime":status
+        }
+    }
+}
