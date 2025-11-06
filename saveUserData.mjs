@@ -17,7 +17,7 @@ const client = new DynamoDBClient({
 const ddb = DynamoDBDocumentClient.from(client);
 
 // this is for updating the user data
-
+/*
 try {
   // CREATE (Put). Note: PutCommand returns {} unless there's an error.
   const putParams = {
@@ -26,11 +26,12 @@ try {
       userId: "1",
       username: "john.doe",
       email: "john.doe@example.com",
-      phoneNumber: "+14155552671",
+      phoneNumber: "+99999991000",
       firstName: "John",
       lastName: "Doe",
       displayName: "John D.",
       status: "ACTIVE",
+      amount: 100000,
     },
     // optional: prevent accidental overwrite if the item already exists
     // ConditionExpression: "attribute_not_exists(appName)",
@@ -61,24 +62,25 @@ try {
 } catch (err) {
   console.error("❌ Error:", err);
 }
+*/
 
-// async function getUserData(userId) {
-//   try {
-//     // READ (Get)
-//     const getParams = {
-//       TableName: process.env.USER_TABLE_NAME,
-//       Key: { userId: userId }, // must match your table's key schema
-//     };
-//     const getRes = await ddb.send(new GetCommand(getParams));
-//     if (getRes.Item) {
-//       return getRes.Item;
-//     } else {
-//       throw new Error("No item found with that key");
-//     }
-//   } catch (err) {
-//     console.error("❌ Error:", err);
-//     throw err;
-//   }
-// }
+async function getUserData(userId) {
+  try {
+    // READ (Get)
+    const getParams = {
+      TableName: process.env.USER_TABLE_NAME,
+      Key: { userId: userId }, // must match your table's key schema
+    };
+    const getRes = await ddb.send(new GetCommand(getParams));
+    if (getRes.Item) {
+      return getRes.Item;
+    } else {
+      throw new Error("No item found with that key");
+    }
+  } catch (err) {
+    console.error("❌ Error:", err);
+    throw err;
+  }
+}
 
-// export default getUserData;
+export default getUserData;

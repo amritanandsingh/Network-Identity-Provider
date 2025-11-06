@@ -11,6 +11,7 @@ import {
   DynamoDBDocumentClient,
   PutCommand,
   GetCommand,
+  UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 const client = new DynamoDBClient({
   region: process.env.AWS_REGION || "ap-south-1",
@@ -128,5 +129,60 @@ async function validateTheTransecion(appName, userId) {
     throw new Error("Error:", error);
   }
 }
-const isValidateTheTransecion = await validateTheTransecion("app-001", "1");
-console.log("Validate The Transecion:", isValidateTheTransecion);
+
+// const isValidateTheTransecion = await validateTheTransecion("app-001", "1");
+// console.log("Validate The Transecion:", isValidateTheTransecion);
+
+// update user data
+async function updateUser(userId, amount) {
+  if (typeof amount !== "number" || !Number.isFinite(amount)) {
+    throw new TypeError("amount must be a finite number");
+  }
+
+  const params = {
+    TableName: process.env.USER_TABLE_NAME,
+    Key: { userId }, // add your sort key here if the table has one
+    UpdateExpression: "SET #amount = :amount",
+    ExpressionAttributeNames: { "#amount": "amount" },
+    ExpressionAttributeValues: { ":amount": amount },
+    ConditionExpression: "attribute_exists(userId)", // ensure the item already exists
+    ReturnValues: "UPDATED_NEW",
+  };
+
+  try {
+    const out = await ddb.send(new UpdateCommand(params));
+    return out.Attributes; // { amount: 123 }
+  } catch (err) {
+    console.error("❌ Error updating user amount:", err);
+    // Node 16+: preserve original error as cause
+    throw new Error("Failed to update user amount", { cause: err });
+  }
+}
+// const user = await updateUser("1", 1000);
+// console.log(user);
+
+async function transaction(appName, userId, amount) {
+  try {
+    const isTransactionValid = await validateTheTransecion(appName, userId);
+    if (isTransactionValid) {
+      const user = await getUser(userId);
+      if (user?.amount < amount) {
+        return { status: 400, message: "Insufficient balance" };
+      } else {
+        user.amount -= amount;
+        await updateUser(userId, user.amount);
+      }
+      return { status: 200, message: "Transaction successful" };
+    } else {
+      return { status: 400, message: "Transaction failed" };
+    }
+  } catch (err) {
+    console.error("❌ Error:", err);
+    throw new Error("Error:", err);
+  }
+}
+
+// const transactionResult = await transaction("app-001", "1", 1);
+// console.log(transactionResult);
+
+export default transaction;

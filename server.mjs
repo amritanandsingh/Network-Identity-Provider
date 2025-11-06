@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import getUserData from "./saveUserData.mjs";
 import getPolicyStore from "./policyStore.mjs";
+import transaction from "./validateTheTransaction.mjs";
 
 const app = express();
 app.use(cors()); // allow frontend requests
@@ -37,6 +38,21 @@ app.get("/api/policies/:appName", async (req, res) => {
   }
 });
 
+// --- POST /api/transaction ---
+app.post("/api/transaction", async (req, res) => {
+  const { appName, userId, amount } = req.body;
+  try {
+    const transactionResult = await transaction(appName, userId, amount);
+    if (transactionResult.status === 200) {
+      res.status(200).json({ message: "Transaction successful" });
+    } else {
+      res.status(400).json({ error: "Transaction failed" });
+    }
+  } catch (err) {
+    console.error("❌ Error validating transaction:", err);
+    res.status(500).json({ error: "Failed to validate transaction" });
+  }
+});
 // --- Start server ---
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
