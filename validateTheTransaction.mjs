@@ -23,44 +23,7 @@ const client = new DynamoDBClient({
 });
 const ddb = DynamoDBDocumentClient.from(client);
 
-// get json of policyStore table
-async function getPolicyStore(appName) {
-  try {
-    const getParams = {
-      TableName: process.env.APP_TABLE_NAME,
-      Key: { appName: appName }, // must match your table's key schema
-    };
-
-    const getRes = await ddb.send(new GetCommand(getParams));
-    if (getRes.Item) {
-      return getRes.Item;
-    } else {
-      throw new Error("No item found with that key");
-    }
-  } catch (error) {
-    console.error("❌ Error:", error);
-    throw new Error("Error:", error);
-  }
-}
-// get user data
-async function getUser(userId) {
-  try {
-    // READ (Get)
-    const getParams = {
-      TableName: process.env.USER_TABLE_NAME,
-      Key: { userId: userId }, // must match your table's key schema
-    };
-    const getRes = await ddb.send(new GetCommand(getParams));
-    if (getRes.Item) {
-      return getRes.Item;
-    } else {
-      throw new Error("No item found with that key");
-    }
-  } catch (error) {
-    console.error("❌ Error:", error);
-    throw new Error("Error:", error);
-  }
-}
+import { getPolicyStore, getUser } from "./dynamoDbMethods.mjs";
 // validate the transaction
 async function validateTheTransecion(appName, userId) {
   try {

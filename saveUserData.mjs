@@ -83,4 +83,4 @@ async function getUserData(userId) {
   }
 }
 
-export default getUserData;
+//export default getUserData;

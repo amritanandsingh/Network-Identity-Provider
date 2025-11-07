@@ -154,6 +154,46 @@ async function getRoamingStatus(phoneNumber) {
   }
 }
 
+async function getLatitudeAndLongitude(
+  phoneNumber,
+  { maxAge = 60, timeout = 15000 } = {}
+) {
+  if (!phoneNumber) throw new Error("phoneNumber is required");
+
+  const url =
+    "https://network-as-code.p-eu.rapidapi.com/location-retrieval/v0/retrieve";
+
+  try {
+    const { data, status } = await axios.post(
+      url,
+      {
+        device: { phoneNumber }, // <-- matches the cURL body
+        maxAge,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "x-rapidapi-host": "network-as-code.nokia.rapidapi.com",
+          "x-rapidapi-key": process.env.RAPIDAPI_KEY, // set this in your env
+        },
+        timeout,
+      }
+    );
+    return { statusCode: status, data: data };
+  } catch (err) {
+    // Surface API error details when available
+    const msg = err?.response?.data
+      ? JSON.stringify(err.response.data)
+      : err.message;
+    throw new Error(`Location retrieval failed: ${msg}`);
+  }
+}
+
+// (async () => {
+//   const res = await getLatitudeAndLongitude("+99999991000");
+//   console.log("Raw response:", res.data);
+// })();
+
 // const simSwapped = await isSimSwapped("+99999991000");
 // console.log("✅ Sim Swapped:", simSwapped);
 
@@ -176,4 +216,5 @@ export {
   isDeviceSwapped,
   getDeviceSwapDate,
   getRoamingStatus,
+  getLatitudeAndLongitude,
 };

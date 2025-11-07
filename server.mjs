@@ -1,9 +1,8 @@
 import express from "express";
 import cors from "cors";
-import getUserData from "./saveUserData.mjs";
-import getPolicyStore from "./policyStore.mjs";
+import { getUser, getPolicyStore } from "./dynamoDbMethods.mjs";
 import transaction from "./validateTheTransaction.mjs";
-
+import isPhoneNumberAllowedToUseTheApp from "./streamingApp.mjs";
 const app = express();
 app.use(cors()); // allow frontend requests
 app.use(express.json());
@@ -12,7 +11,7 @@ app.use(express.json());
 app.get("/api/users/:id", async (req, res) => {
   const { id } = req.params;
   try {
-    const userData = await getUserData(id);
+    const userData = await getUser(id);
     if (!userData) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -51,6 +50,22 @@ app.post("/api/transaction", async (req, res) => {
   } catch (err) {
     console.error("❌ Error validating transaction:", err);
     res.status(500).json({ error: "Failed to validate transaction" });
+  }
+});
+
+// --- POST /api/streamingApp ---
+app.post("/api/streamingApp", async (req, res) => {
+  const { appName, userId } = req.body;
+  try {
+    const isAllowed = await isPhoneNumberAllowedToUseTheApp(appName, userId);
+    if (isAllowed) {
+      res.status(200).json({ message: "Streaming app allowed" });
+    } else {
+      res.status(400).json({ error: "Streaming app not allowed" });
+    }
+  } catch (err) {
+    console.error("❌ Error validating streaming app:", err);
+    res.status(500).json({ error: "Failed to validate streaming app" });
   }
 });
 // --- Start server ---

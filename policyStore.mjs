@@ -16,13 +16,12 @@ const client = new DynamoDBClient({
 });
 const ddb = DynamoDBDocumentClient.from(client);
 
-/*
 try {
   // CREATE (Put). Note: PutCommand returns {} unless there's an error.
   const putParams = {
     TableName: "policyStore",
     Item: {
-      appName: "app-001", // must match your table's PK name/type
+      appName: "app-002", // must match your table's PK name/type
       appId: "123",
       appVersion: "1.0.0",
       policy: {
@@ -39,6 +38,15 @@ try {
           isDeviceSwappedAllowed: true,
           deviceSwappedCoolDownInHours: 100,
         },
+        allowedCountries: [
+          "US",
+          "India",
+          "DE",
+          "AC",
+          "Hungary",
+          "Australia",
+          "HU",
+        ],
       },
     },
     // optional: prevent accidental overwrite if the item already exists
@@ -58,31 +66,6 @@ try {
   } else {
     console.log("⚠️ No item found with that key");
   }
-
 } catch (err) {
   console.error("❌ Error:", err);
 }
-*/
-
-async function getPolicyStore(appName) {
-  try {
-    const getParams = {
-      TableName: process.env.APP_TABLE_NAME,
-      Key: { appName: appName }, // must match your table's key schema
-    };
-    const getRes = await ddb.send(new GetCommand(getParams));
-    if (getRes.Item) {
-      return getRes.Item;
-    } else {
-      throw new Error("No item found with that key");
-    }
-  } catch (error) {
-    console.error("❌ Error:", error);
-    throw error;
-  }
-}
-
-// const policyStore = await getPolicyStore("app-001");
-// console.log("✅ Policy Store:", JSON.stringify(policyStore, null, 2));
-
-export default getPolicyStore;
