@@ -3,3 +3,4 @@ package-lock.json
 ./lagecyCodeDont'tTouch
 ./mayUsed
 .env
+node_modules/
