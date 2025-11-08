@@ -17,19 +17,19 @@ const client = new DynamoDBClient({
 const ddb = DynamoDBDocumentClient.from(client);
 
 // this is for updating the user data
-/*
+
 try {
   // CREATE (Put). Note: PutCommand returns {} unless there's an error.
   const putParams = {
     TableName: process.env.USER_TABLE_NAME,
     Item: {
-      userId: "1",
-      username: "john.doe",
-      email: "john.doe@example.com",
-      phoneNumber: "+99999991000",
-      firstName: "John",
-      lastName: "Doe",
-      displayName: "John D.",
+      userId: "2",
+      username: "Vishal Singh",
+      email: "vishal.singh@example.com",
+      phoneNumber: "+432421000",
+      firstName: "Vishal",
+      lastName: "Singh",
+      displayName: "Vishal S.",
       status: "ACTIVE",
       amount: 100000,
     },
@@ -42,7 +42,7 @@ try {
   // READ (Get)
   const getParams = {
     TableName: process.env.USER_TABLE_NAME,
-    Key: { userId: "1" }, // must match your table's key schema
+    Key: { userId: "2" }, // must match your table's key schema
   };
   const getRes = await ddb.send(new GetCommand(getParams));
   if (getRes.Item) {
@@ -62,7 +62,6 @@ try {
 } catch (err) {
   console.error("❌ Error:", err);
 }
-*/
 
 async function getUserData(userId) {
   try {
